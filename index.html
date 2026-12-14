@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Note Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Quick Notes</h1>
+            <p class="subtitle">Write it down. Keep it safe.</p>
+        </header>
+
+        <section class="composer" aria-label="Create a note">
+            <label for="noteText">Your note</label>
+            <textarea id="noteText" rows="4"
+                      placeholder="Type your note here..."></textarea>
+            <div class="actions">
+                <p id="message" role="status" aria-live="polite"></p>
+                <button id="saveButton" type="button">Save Note</button>
+            </div>
+        </section>
+
+        <section class="notes-section">
+            <div class="section-heading">
+                <h2>Saved Notes</h2>
+                <span id="noteCount">0 notes</span>
+            </div>
+            <div id="notesList" class="notes-list">
+                <p class="empty-state">Loading notes...</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const noteText = document.getElementById("noteText");
+        const saveButton = document.getElementById("saveButton");
+        const notesList = document.getElementById("notesList");
+        const message = document.getElementById("message");
+        const noteCount = document.getElementById("noteCount");
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.className = isError ? "error" : "success";
+        }
+
+        function formatDate(value) {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? value
+                : date.toLocaleString();
+        }
+
+        function renderNotes(notes) {
+            notesList.replaceChildren();
+            noteCount.textContent =
+                `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
+
+            if (notes.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-state";
+                empty.textContent = "No notes yet. Add your first note above.";
+                notesList.appendChild(empty);
+                return;
+            }
+
+            notes.forEach((note) => {
+                const article = document.createElement("article");
+                article.className = "note-card";
+
+                const content = document.createElement("p");
+                content.className = "note-content";
+                content.textContent = note.text;
+
+                const date = document.createElement("time");
+                date.className = "note-date";
+                date.dateTime = note.created_at;
+                date.textContent = formatDate(note.created_at);
+
+                article.append(content, date);
+                notesList.appendChild(article);
+            });
+        }
+
+        async function loadNotes() {
+            try {
+                const response = await fetch("/notes");
+                if (!response.ok) throw new Error("Could not load notes.");
+                const notes = await response.json();
+                renderNotes(notes);
+            } catch (error) {
+                showMessage(error.message, true);
+                notesList.replaceChildren();
+            }
+        }
+
+        async function saveNote() {
+            const text = noteText.value.trim();
+
+            if (!text) {
+                showMessage("Please enter a note before saving.", true);
+                noteText.focus();
+                return;
+            }
+
+            saveButton.disabled = true;
+            showMessage("");
+
+            try {
+                const response = await fetch("/notes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Could not save note.");
+                }
+
+                noteText.value = "";
+                showMessage("Note saved successfully.");
+                await loadNotes();
+            } catch (error) {
+                showMessage(error.message, true);
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        saveButton.addEventListener("click", saveNote);
+        loadNotes();
+    </script>
+</body>
+</html>
