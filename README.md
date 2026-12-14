@@ -1,25 +1,71 @@
-# Quick Note Application
+QUICK NOTE APPLICATION
 
-## Description
-A simple note-taking web application
-built using Python Flask and SQLite.
+PROJECT_NAME = "Quick Note Application"
+LANGUAGE = "Python"
+FRAMEWORK = "Flask"
+DATABASE = "SQLite"
+FRONTEND = ["HTML", "CSS", "JavaScript"]
 
-## Features
-- Create and save notes.
-- View all saved notes.
-- Store notes in SQLite database.
-- Display newest notes first.
-- Reject empty notes.
-- No page reload required.
+1. PROJECT DESCRIPTION
 
-## Installation
+A simple web-based application used to create, save, and view notes using Python Flask and SQLite.
 
-pip install -r requirements.txt
+2. FEATURES
 
-## Run Application
+1. Create Notes
+2. Save Notes
+3. View Saved Notes
+4. SQLite Database Storage
+5. Newest Notes First
+6. Empty Note Validation
+7. No Page Reload
+
+3. PROJECT STRUCTURE
+
+quick-note-app/
+│
+├── app.py
+├── notes.db
+├── requirements.txt
+├── README.md
+│
+└── templates/
+    └── index.html
+
+4. INSTALLATION
+
+pip install flask
+
+5. RUN APPLICATION
 
 python app.py
 
-## Open Browser
+6. OPEN APPLICATION
 
 http://127.0.0.1:5000
+
+7. API ROUTES
+
+GET  /notes
+POST /notes
+
+8. DATABASE TABLE
+
+CREATE TABLE notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+9. VALIDATION
+
+if not text:
+    return {"error": "Note cannot be empty"}, 400
+
+10. TESTING
+
+✓ Save a new note
+✓ Display all saved notes
+✓ Reject empty notes
+✓ Display newest notes first
+✓ Preserve notes after server restart
